@@ -438,6 +438,19 @@ struct SearchState {
   inline SearchState(int i_val, int j_val, bool i_in_progress_val)
       : i(i_val), j(j_val), i_in_progress(i_in_progress_val) {}
 
+  // The ordering chosen has no special meaning; it only needs to be a strict
+  // weak ordering so SearchStates can be stored in a std::set.  This must match
+  // the std::less<SearchState> specialization below: libc++ in Xcode 27 rewrites
+  // std::set's internal comparisons to use the transparent std::less<void>,
+  // which calls operator< on the element type rather than the specialization.
+  inline bool operator<(SearchState const& rhs) const {
+    if (i < rhs.i) return true;
+    if (i > rhs.i) return false;
+    if (j < rhs.j) return true;
+    if (j > rhs.j) return false;
+    return !i_in_progress && rhs.i_in_progress;
+  }
+
   int i;
   int j;
   bool i_in_progress;
